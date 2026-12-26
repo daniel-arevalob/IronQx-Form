@@ -14,7 +14,7 @@ const CORS = {
   "Access-Control-Allow-Origin":  "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
-  "X-IronQx-Worker-Version": "20261111-premium",
+  "X-IronQx-Worker-Version": "20261226-noir",
 };
 
 // ─── Entry point ─────────────────────────────────────────────────────────────
@@ -331,72 +331,73 @@ function limpiarPayload({ campos, checks, alimentos, horarios }) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-//  TEMA DE CORREO (el mismo de la app: negro profundo, oro, logo en PNG)
-//  Tablas y estilos en línea; imágenes PNG por URL; fondos «blindados»
-//  contra el modo oscuro de Gmail (degradado de un tono + bgcolor).
+//  TEMA DE CORREO (el mismo de la app: _email-theme.js de IronQx App)
+//  Una sola superficie negra a todo el ancho, títulos grandes y oro. Tablas y
+//  estilos en línea; imágenes por URL; fondos «blindados» contra el modo
+//  oscuro de Gmail (degradado de un tono + bgcolor).
+//  El <body> va SIN color: Gmail pinta con él sus 16 px de margen y en modo
+//  oscuro lo invierte, así que un body casi negro se volvía un marco blanco.
 // ═══════════════════════════════════════════════════════════════════════════
 const APP_URL = "https://app.ironqx.fit";
-const T = { PAGE: "#050506", CARD: "#0d0e12", INNER: "#0b0c10", GOLD: "#C9A84C", GOLD_LT: "#F2CB68", INK: "#ECEEF4", SOFT: "#c3c8d4", MUTED: "#8b90a0", LINE: "rgba(255,255,255,.07)" };
-const SANS = "'Helvetica Neue',Helvetica,Arial,sans-serif";
-const SERIF = "Georgia,'Times New Roman',serif";
-const BRAND = "Michroma,'Helvetica Neue',Helvetica,Arial,sans-serif";
+const T = { PAGE: "#0a0a0c", CARD: "#0a0a0c", INNER: "#17171b", GOLD: "#dcb660", GOLD_LT: "#f0cf86", INK: "#f5f5f7", SOFT: "#c9ccd6", MUTED: "#9195a0", LINE: "rgba(255,255,255,.11)" };
+const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Helvetica,Arial,sans-serif";
+const SERIF = "ui-serif,'New York',Georgia,'Times New Roman',serif";
 const bgc = c => `background-color:${c};background-image:linear-gradient(${c},${c});`;
+// En Android, Gmail estropea los degradados escritos en línea: van también como clase.
+const FONDOS_T = { f0: "linear-gradient(#0a0a0c,#0a0a0c)", f1: "linear-gradient(160deg,#2a2a30,#151519 58%)", f2: "linear-gradient(160deg,#352a12,#17130a 62%)", f3: "linear-gradient(180deg,#f6e3ae,#dcb660 55%,#c99f46)", f4: "linear-gradient(150deg,#6be3a0,#3fbf77 50%,#2a9a5c)" };
 
-function docShell({ title, preheader, kicker, name, heading, sub, body, footer, width = 600 }) {
+function docShell({ title, preheader, foto = "marca", kicker, name, heading, sub, body, footer, width = 640 }) {
   return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">
-<style>@font-face{font-family:'Michroma';font-style:normal;font-weight:400;src:url('${APP_URL}/fonts/michroma-400-latin.woff2') format('woff2');}</style>
-<title>${esc(title)}</title></head>
-<body bgcolor="${T.PAGE}" style="margin:0;padding:0;${bgc(T.PAGE)}-webkit-text-size-adjust:100%;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${esc(preheader)}&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${T.PAGE}" style="${bgc(T.PAGE)}">
- <tr><td align="center" bgcolor="${T.PAGE}" style="padding:26px 10px 40px;${bgc(T.PAGE)}">
-  <table role="presentation" width="${width}" cellpadding="0" cellspacing="0" border="0" bgcolor="${T.CARD}" style="width:100%;max-width:${width}px;${bgc(T.CARD)}border:1px solid rgba(201,168,76,.22);border-radius:22px;overflow:hidden;">
-   <tr><td style="height:3px;line-height:3px;font-size:0;background:${T.GOLD};background-image:linear-gradient(90deg,#7A6018,${T.GOLD},${T.GOLD_LT},${T.GOLD},#7A6018);">&nbsp;</td></tr>
-   <tr><td align="center" bgcolor="${T.CARD}" style="padding:30px 28px 0;background-color:${T.CARD};background-image:radial-gradient(80% 120% at 50% 0%,rgba(201,168,76,.16),rgba(13,14,18,0) 70%);">
-     <img src="${APP_URL}/icons/email-logo.png" width="110" height="70" alt="IRONQx" style="display:block;width:110px;height:70px;border:0;outline:none;">
-     <img src="${APP_URL}/icons/email/marca.png" width="170" height="22" alt="IRONQX" style="display:block;margin:10px auto 0;width:170px;height:22px;border:0;outline:none;">
-     <div style="margin-top:7px;font-family:${SANS};font-size:9px;letter-spacing:3.2px;color:${T.MUTED};">CLINICAL &amp; PERFORMANCE</div>
-   </td></tr>
-   <tr><td align="center" bgcolor="${T.CARD}" style="padding:26px 28px 6px;${bgc(T.CARD)}">
-     ${kicker ? `<div style="font-family:${SANS};font-size:10px;font-weight:bold;letter-spacing:3px;text-transform:uppercase;color:${T.GOLD};">${kicker}</div>` : ""}
-     ${name ? `<div style="margin-top:12px;font-family:${SERIF};font-size:24px;font-style:italic;line-height:1.3;color:${T.GOLD_LT};">${name}</div>` : ""}
-     ${heading ? `<h1 style="margin:8px 0 0;font-family:${BRAND};font-size:22px;font-weight:normal;letter-spacing:.5px;line-height:1.4;color:${T.INK};">${heading}</h1>` : ""}
-     ${sub ? `<div style="margin-top:10px;font-family:${SANS};font-size:14px;line-height:1.6;color:${T.MUTED};">${sub}</div>` : ""}
-   </td></tr>
-   ${body}
-   <tr><td bgcolor="${T.CARD}" style="padding:26px 28px 28px;${bgc(T.CARD)}">
-     <div style="border-top:1px solid ${T.LINE};padding-top:16px;text-align:center;font-family:${SANS};font-size:11px;line-height:1.7;color:#6b7080;">
-       ${footer || ""}
-       <div style="margin-top:6px;"><a href="https://ironqx.fit" style="color:${T.GOLD};text-decoration:none;letter-spacing:1px;">ironqx.fit</a></div>
-     </div>
-   </td></tr>
-  </table>
- </td></tr>
+<title>${esc(title)}</title>
+<style>${Object.entries(FONDOS_T).map(([k, g]) => `.${k}{background-image:${g}!important}`).join("")}
+@media (min-width:620px){.tx{padding-left:60px!important;padding-right:60px!important}.h1{font-size:42px!important}}
+@media (min-width:700px){.marco{padding:32px 0 48px!important}}</style>
+<style>@supports (display:grid){body{background-color:#0a0a0c!important}a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important}}</style>
+<!--[if mso]><style>*{font-family:Arial,sans-serif!important}</style><![endif]--></head>
+<body style="margin:0;padding:0;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${esc(preheader)}&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="marco" align="center" style="padding:0;">
+<table role="presentation" width="${width}" cellpadding="0" cellspacing="0" border="0" bgcolor="${T.PAGE}" class="f0" style="${bgc(T.PAGE)}width:100%;max-width:${width}px;border-radius:26px;overflow:hidden;">
+  <tr><td style="font-size:0;line-height:0;"><img src="${APP_URL}/icons/email/h-${foto}.jpg" width="${width}" alt="IRONQX" style="display:block;width:100%;max-width:${width}px;height:auto;border:0;border-radius:26px 26px 0 0;font-family:${SANS};font-size:22px;line-height:3;letter-spacing:8px;text-align:center;color:${T.INK};"></td></tr>
+  <tr><td class="tx" align="center" style="padding:2px 20px 0;">
+    ${kicker ? `<div style="margin-bottom:10px;font-family:${SANS};font-size:12px;font-weight:600;letter-spacing:1.4px;line-height:1.5;text-transform:uppercase;text-align:center;color:${T.GOLD_LT};">${kicker}</div>` : ""}
+    <h1 class="h1" style="margin:0;font-family:${SANS};font-size:33px;font-weight:700;letter-spacing:-.7px;line-height:1.14;text-align:center;text-wrap:balance;overflow-wrap:break-word;color:${T.INK};">${name ? `<span style="color:${T.GOLD_LT};">${name}</span>${heading ? ", " : ""}` : ""}${heading || ""}</h1>
+    ${sub ? `<div style="margin-top:12px;font-family:${SANS};font-size:17px;line-height:1.45;text-align:center;text-wrap:balance;color:${T.MUTED};">${sub}</div>` : ""}
+  </td></tr>
+  ${body}
+  <tr><td class="tx" align="center" style="padding:26px 20px 38px;">
+    <div style="border-top:1px solid ${T.LINE};font-size:0;line-height:0;">&nbsp;</div>
+    <img src="${APP_URL}/icons/email-logo.png" width="104" height="66" alt="" style="display:block;margin:26px auto 0;width:104px;height:66px;border:0;">
+    <div style="margin-top:12px;font-family:${SANS};font-size:15px;font-weight:600;line-height:1.5;"><a href="https://ironqx.fit" target="_blank" style="color:${T.GOLD_LT};text-decoration:none;">ironqx.fit</a></div>
+    <div style="margin-top:12px;font-family:${SANS};font-size:13px;line-height:1.55;text-align:center;text-wrap:balance;color:${T.MUTED};">${footer || ""}</div>
+  </td></tr>
 </table>
+</td></tr></table>
 </body></html>`;
 }
-const rowT = (inner, pad = "0 24px 18px") => `<tr><td bgcolor="${T.CARD}" style="padding:${pad};${bgc(T.CARD)}">${inner}</td></tr>`;
-function cardT(inner, { gold = false, pad = "16px 18px", tone } = {}) {
-  const c = tone || (gold ? "#14110a" : T.INNER);
-  const brd = gold ? "rgba(201,168,76,.38)" : T.LINE;
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${c}" style="${bgc(c)}border:1px solid ${brd};border-radius:14px;">
-    <tr><td bgcolor="${c}" style="padding:${pad};${bgc(c)}border-radius:14px;">${inner}</td></tr></table>`;
+// Fila de contenido: aire arriba y abajo; el lado es el mismo en todo el correo.
+const rowT = (inner, arriba = 0, abajo = 18) => `<tr><td class="tx" style="padding:${arriba}px 20px ${abajo}px;">${inner}</td></tr>`;
+function cardT(inner, { gold = false, pad = "20px 20px" } = {}) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${gold ? "#1b160b" : T.INNER}" class="${gold ? "f2" : "f1"}" style="background-color:${gold ? "#1b160b" : T.INNER};background-image:${gold ? FONDOS_T.f2 : FONDOS_T.f1};border:1px solid ${gold ? "rgba(240,207,134,.42)" : "rgba(255,255,255,.16)"};border-radius:22px;">
+    <tr><td style="padding:${pad};">${inner}</td></tr></table>`;
 }
-const kickerT = (t, color = T.GOLD) => `<div style="font-family:${SANS};font-size:10px;font-weight:bold;letter-spacing:2.6px;text-transform:uppercase;color:${color};">${t}</div>`;
-function buttonT(text, href, { ghost = false } = {}) {
-  return ghost
-    ? `<td align="center" style="border-radius:999px;border:1px solid rgba(201,168,76,.45);"><a href="${href}" target="_blank" style="display:inline-block;padding:12px 20px;font-family:${SANS};font-size:13px;font-weight:bold;color:${T.GOLD_LT};text-decoration:none;border-radius:999px;">${text}</a></td>`
-    : `<td align="center" bgcolor="${T.GOLD}" style="border-radius:999px;background:${T.GOLD};background-image:linear-gradient(135deg,#A88A32 0%,${T.GOLD} 40%,${T.GOLD_LT} 70%,${T.GOLD} 100%);"><a href="${href}" target="_blank" style="display:inline-block;padding:12px 20px;font-family:${SANS};font-size:13px;font-weight:bold;color:#0b0b0d;text-decoration:none;border-radius:999px;">${text}</a></td>`;
+const kickerT = (t, color = T.GOLD_LT) => `<div style="font-family:${SANS};font-size:12px;font-weight:600;letter-spacing:1.4px;line-height:1.5;text-transform:uppercase;color:${color};">${t}</div>`;
+const tituloT = t => `<h2 style="margin:0;font-family:${SANS};font-size:23px;font-weight:700;letter-spacing:-.4px;line-height:1.25;text-align:center;text-wrap:balance;color:${T.INK};">${t}</h2>`;
+// El verde es solo para WhatsApp, como en la app.
+function buttonT(text, href, { ghost = false, wa = false } = {}) {
+  const celda = ghost ? `style="border:1px solid rgba(255,255,255,.26);border-radius:999px;"` : wa ? `bgcolor="#3fbf77" class="f4" style="background-color:#3fbf77;background-image:${FONDOS_T.f4};border-radius:999px;"` : `bgcolor="${T.GOLD}" class="f3" style="background-color:${T.GOLD};background-image:${FONDOS_T.f3};border-radius:999px;"`;
+  return `<td align="center" ${celda}><a href="${href}" target="_blank" style="display:block;padding:${ghost ? 16 : 17}px 14px;font-family:${SANS};font-size:16px;font-weight:700;letter-spacing:-.1px;line-height:1.2;color:${ghost ? T.INK : wa ? "#031a0b" : "#1a1407"};text-decoration:none;border-radius:999px;">${text}</a></td>`;
 }
 function stepsT(items) {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${items.map((t, i) => `
-    <tr><td width="34" valign="top" style="padding:0 0 ${i === items.length - 1 ? 0 : 14}px;">
-      <div style="width:24px;height:24px;line-height:24px;border-radius:12px;background:rgba(201,168,76,.14);border:1px solid rgba(201,168,76,.4);text-align:center;font-family:${SANS};font-size:12px;font-weight:bold;color:${T.GOLD_LT};">${i + 1}</div></td>
-    <td valign="top" style="padding:2px 0 ${i === items.length - 1 ? 0 : 14}px;font-family:${SANS};font-size:14px;line-height:1.6;color:${T.SOFT};">${t}</td></tr>`).join("")}</table>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${items.map(([t, x], i) => { const l = i ? `border-top:1px solid ${T.LINE};` : ""; return `
+    <tr><td width="44" valign="top" style="padding:18px 0;${l}font-family:${SANS};font-size:32px;font-weight:300;letter-spacing:-1px;line-height:1;color:${T.GOLD_LT};">${i + 1}</td>
+      <td valign="top" style="padding:18px 0;${l}"><div style="font-family:${SANS};font-size:18px;font-weight:700;letter-spacing:-.2px;line-height:1.35;color:${T.INK};">${t}</div>
+        <div style="margin-top:5px;font-family:${SANS};font-size:16px;line-height:1.55;color:${T.SOFT};">${x}</div></td></tr>`; }).join("")}</table>`;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -420,15 +421,15 @@ function buildEmail({ nombre, emailPaciente, telefono, fecha, campos, radios, ch
     if (!h || !w) return "";
     const v = w / Math.pow(h / 100, 2);
     const cat = v < 18.5 ? "Bajo peso" : v < 25 ? "Normal" : v < 30 ? "Sobrepeso" : "Obesidad";
-    const col = v < 18.5 ? "#4490ee" : v < 25 ? "#35b06a" : v < 30 ? "#d4a843" : "#d94f4f";
-    return `<span style="font-weight:800;color:${col}">${v.toFixed(1)}</span> <span style="color:#8b90a0;font-size:11px">(${cat})</span>`;
+    const col = v < 18.5 ? "#a3b8f0" : v < 25 ? "#6cc598" : v < 30 ? "#e6b84c" : "#e06c66";
+    return `<span style="font-weight:800;color:${col}">${v.toFixed(1)}</span> <span style="color:${T.SOFT};font-size:14px;font-weight:400;letter-spacing:0;">${cat}</span>`;
   })();
 
   const alertas = alertasClinicas({ campos, radios, checks, escalas });
   const telDig = String(telefono || "").replace(/\D/g, "").replace(/^0/, "593");
-  const acciones = rowT(`<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
-      ${telDig ? buttonT("WhatsApp", "https://wa.me/" + telDig) : ""}${telDig && emailH ? '<td width="8"></td>' : ""}${emailH ? buttonT("Responder", "mailto:" + emailH, { ghost: true }) : ""}
-    </tr></table>`, "6px 24px 18px");
+  const acciones = rowT(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
+      ${telDig ? buttonT("WhatsApp", "https://wa.me/" + telDig, { wa: true }) : ""}${telDig && emailH ? '<td width="10"></td>' : ""}${emailH ? buttonT("Responder", "mailto:" + emailH, { ghost: true }) : ""}
+    </tr></table>`, 22, 22);
   const fichaTxt = fichaTexto({ nombre, emailPaciente, telefono, fecha, campos, radios, checks, alimentos, escalas, horarios });
   return docShell({
     title: "Nueva ficha · " + nombre,
@@ -579,12 +580,12 @@ function buildEmail({ nombre, emailPaciente, telefono, fecha, campos, radios, ch
 
       <!-- 15 · INFO ADICIONAL -->
       ${c("¿Hay algo más que debamos saber?") ? bloque("15", "Información Adicional", "💬", [
-        `<tr><td colspan="2" style="padding:10px 0;font-family:${SANS};font-size:14px;color:${T.INK};line-height:1.7">${c("¿Hay algo más que debamos saber?")}</td></tr>`,
+        `<tr><td colspan="2" style="padding:10px 0;font-family:${SANS};font-size:16px;color:${T.INK};line-height:1.6">${c("¿Hay algo más que debamos saber?")}</td></tr>`,
       ]) : ""}
 
-      ${c("Firma digital (escriba su nombre completo)") ? rowT(`<div style="font-family:${SANS};font-size:12px;color:${T.MUTED};text-align:center;">Firmado por <b style="color:${T.INK};">${c("Firma digital (escriba su nombre completo)")}</b> · ${c("Fecha") || esc(fecha)}</div>`, "4px 24px 18px") : ""}
-      ${rowT(cardT(`${kickerT("Ficha para la skill · copia y pega")}<div style="margin-top:4px;font-family:${SANS};font-size:11px;color:${T.MUTED};">Mismo orden que la ficha de verificación de ironqx-builder-plan. También va adjunta en .json.</div>
-        <pre style="margin:12px 0 0;white-space:pre-wrap;word-break:break-word;font-family:Menlo,Consolas,'Courier New',monospace;font-size:11.5px;line-height:1.6;color:${T.SOFT};">${esc(fichaTxt)}</pre>`, { pad: "16px 18px" }))}
+      ${c("Firma digital (escriba su nombre completo)") ? rowT(`<div style="font-family:${SANS};font-size:15px;line-height:1.5;color:${T.MUTED};text-align:center;">Firmado por <b style="color:${T.INK};">${c("Firma digital (escriba su nombre completo)")}</b> · ${c("Fecha") || esc(fecha)}</div>`, 4, 18) : ""}
+      ${rowT(cardT(`${kickerT("Ficha para la skill · copia y pega")}<div style="margin-top:4px;font-family:${SANS};font-size:14px;line-height:1.5;color:${T.MUTED};">Mismo orden que la ficha de verificación de ironqx-builder-plan. También va adjunta en .json.</div>
+        <pre style="margin:12px 0 0;white-space:pre-wrap;word-break:break-word;font-family:Menlo,Consolas,'Courier New',monospace;font-size:13px;line-height:1.6;color:${T.SOFT};">${esc(fichaTxt)}</pre>`))}
     `,
   });
 }
@@ -668,13 +669,13 @@ function resumenEjecutivo({ nombreH, imc, r, rp, c, escalas }) {
   const sexo = r("sexo") === "M" ? "Hombre" : r("sexo") === "F" ? "Mujer" : "";
   const edad = c("Edad calculada");
   const peso = c("Peso actual (kg)"), meta = c("Peso objetivo (kg)");
-  const kpi = (label, valor, sub) => valor ? `<td width="33%" valign="top" style="padding:5px;">
-      ${cardT(`<div style="font-family:${SANS};font-size:9px;font-weight:bold;letter-spacing:1.6px;text-transform:uppercase;color:${T.MUTED};">${label}</div>
-        <div style="margin-top:6px;font-family:${SANS};font-size:17px;font-weight:bold;line-height:1.2;color:${T.INK};">${valor}</div>
-        ${sub ? `<div style="margin-top:3px;font-family:${SANS};font-size:11px;color:${T.MUTED};">${sub}</div>` : ""}`, { pad: "12px 12px" })}</td>` : "";
+  const kpi = (label, valor, sub) => valor ? `<td width="50%" valign="top" style="padding:5px;">
+      ${cardT(`<div style="font-family:${SANS};font-size:14px;line-height:1.35;color:${T.MUTED};">${label}</div>
+        <div style="margin-top:4px;font-family:${SANS};font-size:20px;font-weight:700;letter-spacing:-.4px;line-height:1.2;color:${T.INK};">${valor}</div>
+        ${sub ? `<div style="margin-top:4px;font-family:${SANS};font-size:14px;line-height:1.35;color:${T.SOFT};">${sub}</div>` : ""}`, { pad: "15px 14px" })}</td>` : "";
   const celdas = [
     kpi("Objetivo", objetivo, c("Plazo deseado (semanas)") ? c("Plazo deseado (semanas)") + " semanas" : ""),
-    kpi("Perfil", [sexo, edad ? edad + " años" : ""].filter(Boolean).join(" · "), c("Estatura (cm)") ? c("Estatura (cm)") + " cm" : ""),
+    kpi("Perfil", edad ? edad + " años" : sexo, [edad ? sexo : "", c("Estatura (cm)") ? c("Estatura (cm)") + " cm" : ""].filter(Boolean).join(" · ")),
     kpi("Peso", peso ? peso + " kg" : "", meta ? "Meta " + meta + " kg" : ""),
     kpi("IMC", imc, c("% Grasa corporal") ? c("% Grasa corporal") + " % grasa" : ""),
     kpi("Gasto estimado", get ? get + " kcal" : "", prote ? "Proteína " + prote + " g" : ""),
@@ -682,40 +683,38 @@ function resumenEjecutivo({ nombreH, imc, r, rp, c, escalas }) {
   ].filter(Boolean);
   if (!celdas.length) return "";
   let filas = "";
-  for (let i = 0; i < celdas.length; i += 3) filas += `<tr>${celdas.slice(i, i + 3).join("")}${"<td></td>".repeat(3 - celdas.slice(i, i + 3).length)}</tr>`;
-  return rowT(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${filas}</table>`, "6px 19px 14px");
+  for (let i = 0; i < celdas.length; i += 2) filas += `<tr>${celdas.slice(i, i + 2).join("")}${"<td></td>".repeat(2 - celdas.slice(i, i + 2).length)}</tr>`;
+  return rowT(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${filas}</table>`, 0, 13);
 }
 
-/** Sección con número en insignia y título; filas clave → valor. */
+/** Sección con su número en oro y el título; filas clave → valor. */
 function bloque(num, titulo, _icono, filas) {
   const contenido = filas.filter(Boolean).join("");
   if (!contenido.replace(/<[^>]*>/g, "").trim()) return "";
   return rowT(cardT(`
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td width="34" valign="middle"><div style="width:26px;height:26px;line-height:26px;border-radius:8px;text-align:center;font-family:${SANS};font-size:11px;font-weight:bold;color:#0b0b0d;background:${T.GOLD};background-image:linear-gradient(135deg,${T.GOLD_LT},${T.GOLD});">${num}</div></td>
-      <td valign="middle" style="font-family:${SANS};font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:${T.INK};">${titulo}</td>
+      <td width="36" valign="middle" style="font-family:${SANS};font-size:20px;font-weight:300;letter-spacing:-.4px;color:${T.GOLD_LT};">${num}</td>
+      <td valign="middle" style="font-family:${SANS};font-size:19px;font-weight:700;letter-spacing:-.3px;line-height:1.3;color:${T.INK};">${titulo}</td>
     </tr></table>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:10px;border-top:1px solid ${T.LINE};">${contenido}</table>`, { pad: "16px 18px 10px" }));
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:10px;border-top:1px solid ${T.LINE};">${contenido}</table>`, { pad: "18px 18px 10px" }));
 }
 
 /** Fila clave → valor. El valor debe venir YA escapado. */
 function fila(label, valor) {
   if (!valor || String(valor).trim() === "") return "";
   return `<tr>
-    <td valign="top" style="padding:9px 10px 9px 0;width:40%;border-bottom:1px solid ${T.LINE};font-family:${SANS};font-size:12px;color:${T.MUTED};">${label}</td>
-    <td valign="top" style="padding:9px 0;border-bottom:1px solid ${T.LINE};font-family:${SANS};font-size:13.5px;line-height:1.5;color:${T.INK};">${valor}</td>
+    <td valign="top" style="padding:9px 10px 9px 0;width:40%;border-bottom:1px solid ${T.LINE};font-family:${SANS};font-size:14px;line-height:1.5;color:${T.MUTED};">${label}</td>
+    <td valign="top" style="padding:9px 0;border-bottom:1px solid ${T.LINE};font-family:${SANS};font-size:16px;line-height:1.45;color:${T.INK};">${valor}</td>
   </tr>`;
 }
 
-/** Lista como etiquetas; entre una y otra queda « · » para que al copiar se lea bien. */
+/** Lista en una sola frase, con « · » entre una y otra: se lee y se copia bien. */
 function tagRow(label, items, color) {
   const lista = listaSegura(items);
   if (!lista.length) return "";
-  const tags = lista.map((i, k) =>
-    `<span style="display:inline-block;margin:2px 4px 2px 0;padding:4px 10px;background:${color}1f;border:1px solid ${color}55;border-radius:20px;font-family:${SANS};font-size:12px;color:${T.INK};">${esc(i)}</span>${k < lista.length - 1 ? `<span style="font-size:0;color:transparent;"> · </span>` : ""}`
-  ).join("");
+  const tags = `<span style="font-family:${SANS};font-size:16px;line-height:1.5;color:${T.INK};">${lista.map(esc).join(` <span style="color:${color || T.MUTED};">·</span> `)}</span>`;
   return `<tr>
-    <td valign="top" style="padding:9px 10px 9px 0;width:40%;border-bottom:1px solid ${T.LINE};font-family:${SANS};font-size:12px;color:${T.MUTED};">${label}</td>
+    <td valign="top" style="padding:9px 10px 9px 0;width:40%;border-bottom:1px solid ${T.LINE};font-family:${SANS};font-size:14px;line-height:1.5;color:${T.MUTED};">${label}</td>
     <td valign="top" style="padding:7px 0;border-bottom:1px solid ${T.LINE};">${tags}</td>
   </tr>`;
 }
@@ -724,12 +723,12 @@ function tagRow(label, items, color) {
 function escalaRow(label, valor) {
   if (!valor) return "";
   const n = parseInt(valor) || 0;
-  const color = n <= 3 ? "#e06a6a" : n <= 6 ? T.GOLD : "#35b06a";
+  const color = n <= 3 ? "#e06c66" : n <= 6 ? "#e6b84c" : "#6cc598";
   const barra = Array.from({ length: 10 }, (_, i) =>
-    `<span style="display:inline-block;width:14px;height:7px;border-radius:2px;margin-right:2px;background:${i < n ? color : "rgba(255,255,255,.09)"};"></span>`).join("");
+    `<span style="display:inline-block;width:9px;height:7px;border-radius:2px;margin-right:2px;background:${i < n ? color : "rgba(255,255,255,.09)"};"></span>`).join("");
   return `<tr>
-    <td valign="middle" style="padding:9px 10px 9px 0;width:40%;border-bottom:1px solid ${T.LINE};font-family:${SANS};font-size:12px;color:${T.MUTED};">${label}</td>
-    <td valign="middle" style="padding:9px 0;border-bottom:1px solid ${T.LINE};"><span style="font-family:${SANS};font-weight:bold;font-size:14px;color:${color};margin-right:8px;">${esc(valor)}/10</span>${barra}</td>
+    <td valign="middle" style="padding:9px 10px 9px 0;width:40%;border-bottom:1px solid ${T.LINE};font-family:${SANS};font-size:14px;line-height:1.5;color:${T.MUTED};">${label}</td>
+    <td valign="middle" style="padding:9px 0;border-bottom:1px solid ${T.LINE};"><span style="font-family:${SANS};font-weight:bold;font-size:16px;color:${color};margin-right:8px;">${esc(valor)}/10</span>${barra}</td>
   </tr>`;
 }
 
@@ -776,12 +775,12 @@ function alertasClinicas({ campos, radios, checks, escalas }) {
   return out;
 }
 function bloqueAlertas(alertas) {
-  if (!alertas.length) return rowT(cardT(`${kickerT("Alertas para revisar", "#3cc07a")}<div style="margin-top:6px;font-family:${SANS};font-size:13px;color:${T.SOFT};">Sin condiciones, lesiones, alergias ni valores fuera de rango.</div>`, { tone: "#0b120e" }));
-  return rowT(cardT(`${kickerT("Alertas para revisar · " + alertas.length, "#f3c77a")}
+  if (!alertas.length) return rowT(cardT(`${kickerT("Alertas para revisar", "#6cc598")}<div style="margin-top:6px;font-family:${SANS};font-size:16px;line-height:1.5;color:${T.SOFT};">Sin condiciones, lesiones, alergias ni valores fuera de rango.</div>`));
+  return rowT(cardT(`${kickerT("Alertas para revisar · " + alertas.length, "#e6b84c")}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;">${alertas.map(([k, v]) =>
-      `<tr><td valign="top" width="30%" style="padding:6px 10px 6px 0;font-family:${SANS};font-size:12px;font-weight:bold;color:#f3c77a;">${esc(k)}</td>
-        <td valign="top" style="padding:6px 0;font-family:${SANS};font-size:13px;line-height:1.5;color:${T.INK};">${esc(v)}</td></tr>`).join("")}</table>`,
-    { tone: "#15120a" }).replace("border:1px solid " + T.LINE, "border:1px solid rgba(243,199,122,.35)"));
+      `<tr><td valign="top" width="30%" style="padding:6px 10px 6px 0;font-family:${SANS};font-size:15px;line-height:1.5;font-weight:600;color:#e6b84c;">${esc(k)}</td>
+        <td valign="top" style="padding:6px 0;font-family:${SANS};font-size:16px;line-height:1.45;color:${T.INK};">${esc(v)}</td></tr>`).join("")}</table>`,
+    { gold: true }));
 }
 
 /* Ficha en texto, con las mismas secciones de la «ficha de verificación» de
@@ -870,30 +869,29 @@ function datosConfirmacion({ radios = {}, horarios = {}, fecha }) {
   };
 }
 function buildConfirmEmail({ nombre, objetivo, entreno, comidas, fecha }) {
-  const nombreH = esc(primerNombre(nombre));
-  const fila = (k, v) => v ? `<tr><td valign="top" style="padding:8px 10px 8px 0;width:42%;border-bottom:1px solid ${T.LINE};font-family:${SANS};font-size:12px;color:${T.MUTED};">${k}</td><td valign="top" style="padding:8px 0;border-bottom:1px solid ${T.LINE};font-family:${SANS};font-size:14px;color:${T.INK};">${esc(v)}</td></tr>` : "";
-  const resumen = [fila("Tu objetivo", objetivo), fila("Entrenamiento", entreno), fila("Comidas al día", comidas), fila("Enviada el", fecha)].join("");
-  const body = `
-    ${rowT(`<p style="margin:0 0 4px;font-family:${SANS};font-size:15px;line-height:1.75;color:${T.SOFT};text-align:center;">Gracias por tomarte el tiempo de completarla con detalle. Ya está en mis manos y la trato con total confidencialidad.</p>`, "10px 30px 22px")}
-    ${resumen ? rowT(cardT(`${kickerT("Lo que me contaste")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;">${resumen}</table>`, { pad: "16px 18px 8px" }), "0 26px 18px") : ""}
-    ${rowT(cardT(`${kickerT("Lo que sigue")}<div style="height:12px;line-height:12px;font-size:0;">&nbsp;</div>${stepsT([
-      "<b style=\"color:#ECEEF4;\">Reviso tu ficha completa</b>: tu historia, tus hábitos y lo que sí te gusta comer.",
-      "<b style=\"color:#ECEEF4;\">Diseño tu entrenamiento y tu nutrición</b> a tu medida, con tus horarios.",
-      "<b style=\"color:#ECEEF4;\">Te aviso cuando tu plan esté listo</b> en tu app IronQx, en 24 a 48 horas hábiles.",
-    ])}`, { gold: true, pad: "18px 18px" }), "0 26px 20px")}
-    ${rowT(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-left:3px solid ${T.GOLD};padding:4px 0 4px 16px;font-family:${SERIF};font-size:17px;font-style:italic;line-height:1.55;color:${T.INK};">Un plan que sí cumples vale más que uno perfecto que no sostienes. Vamos paso a paso.</td></tr></table>`, "4px 30px 22px")}
-    ${rowT(`<div style="font-family:${SANS};font-size:13px;line-height:1.7;color:${T.MUTED};text-align:center;">¿Olvidaste algo o quieres agregar un detalle? <b style="color:${T.SOFT};">Responde a este correo</b> y lo sumo a tu ficha.</div>`, "0 30px 20px")}
-    ${rowT(`<div style="text-align:center;"><div style="font-family:${SANS};font-size:13px;color:${T.MUTED};">Saludos,</div>
-      <div style="margin-top:6px;font-family:${SERIF};font-size:22px;font-style:italic;color:${T.GOLD_LT};">Dr. Daniel Arévalo</div>
-      <div style="margin-top:4px;font-family:${SANS};font-size:10px;letter-spacing:2.4px;text-transform:uppercase;color:${T.MUTED};">IRONQx · Clinical &amp; Performance</div></div>`, "4px 30px 6px")}`;
+  const p = (t, extra = "") => `<p style="margin:0;font-family:${SANS};font-size:17px;line-height:1.6;color:${T.SOFT};${extra}">${t}</p>`;
+  const datos = [["Tu objetivo", objetivo], ["Entrenamiento", entreno], ["Comidas al día", comidas], ["Enviada el", fecha]].filter(([, v]) => v);
+  const resumen = datos.map(([k, v], i) => `<div style="margin-top:${i ? 14 : 16}px;font-family:${SANS};font-size:14px;line-height:1.4;color:${T.MUTED};">${k}</div><div style="margin-top:2px;font-family:${SANS};font-size:18px;font-weight:600;letter-spacing:-.2px;line-height:1.35;color:${T.INK};">${esc(v)}</div>`).join("");
   return docShell({
     title: "Recibimos tu ficha · IRONQx",
     preheader: "Tu ficha llegó bien. En 24 a 48 horas hábiles tendrás tu plan en tu app IronQx.",
-    kicker: "Ficha recibida",
-    name: nombreH ? `${nombreH},` : "",
-    heading: "Recibimos tu ficha",
-    body, width: 560,
-    footer: "Tu información es confidencial y solo la usa tu coach para diseñar tu plan.<br>Este es un mensaje automático de confirmación.",
+    foto: "portada", kicker: "Ficha recibida",
+    name: esc(primerNombre(nombre)), heading: primerNombre(nombre) ? "tu ficha ya está en mis manos" : "Tu ficha ya está en mis manos",
+    sub: "Tu plan estará listo en 24 a 48 horas hábiles.",
+    body:
+      rowT(p("Gracias por tomarte el tiempo de completarla con detalle. La trato con total confidencialidad."), 28, 0) +
+      (resumen ? rowT(cardT(kickerT("Lo que me contaste") + resumen, { pad: "22px 22px 24px" }), 26, 0) : "") +
+      rowT(tituloT("Lo que sigue"), 44, 0) +
+      rowT(stepsT([
+        ["Reviso tu ficha completa", "Tu historia, tus hábitos y lo que sí te gusta comer."],
+        ["Diseño tu entrenamiento y tu nutrición", "A tu medida y con tus horarios."],
+        ["Te aviso cuando tu plan esté listo", "Lo encontrarás en tu app IronQx."],
+      ]), 8, 0) +
+      rowT(`<p style="margin:0;font-family:${SERIF};font-size:25px;font-style:italic;letter-spacing:-.2px;line-height:1.36;text-wrap:pretty;color:${T.GOLD_LT};">Un plan que sí cumples vale más que uno perfecto que no sostienes. Vamos paso a paso.</p>`, 28, 0) +
+      rowT(p(`¿Olvidaste algo o quieres agregar un detalle? <b style="color:${T.INK};">Responde a este correo</b> y lo sumo a tu ficha.`), 24, 0) +
+      rowT(`<div style="font-family:${SANS};font-size:16px;line-height:1.5;color:${T.SOFT};">Saludos,</div>
+        <div style="margin-top:4px;font-family:${SERIF};font-size:28px;font-style:italic;letter-spacing:-.3px;line-height:1.25;color:${T.GOLD_LT};">Dr. Daniel Arévalo</div>`, 30, 18),
+    footer: "Tu información es confidencial y se usa solo para diseñar tu plan. Este es un mensaje automático de confirmación.",
   });
 }
 function confirmText({ nombre, objetivo, entreno, comidas, fecha }) {
